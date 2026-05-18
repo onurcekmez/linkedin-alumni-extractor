@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mezun Veri Aktarıcı</title>
+  <style>
+    /* ── Genel ──────────────────────────────────────── */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #0a66c2;
+      --primary-dark: #004182;
+      --primary-light: #e8f0fe;
+      --success: #057642;
+      --success-light: #e6f4ed;
+      --bg: #ffffff;
+      --bg-secondary: #f3f6f8;
+      --text: #191919;
+      --text-secondary: #666666;
+      --text-light: #999999;
+      --border: #e0e0e0;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      width: 380px;
+      min-height: 200px;
+      color: var(--text);
+    }
+
+    /* ── Başlık ─────────────────────────────────────── */
+    .popup-header {
+      background: linear-gradient(135deg, #0a66c2 0%, #004182 100%);
+      padding: 18px 20px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .popup-header-icon {
+      font-size: 28px;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .popup-header h1 {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .popup-header p {
+      font-size: 12px;
+      opacity: 0.85;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    /* ── İçerik ─────────────────────────────────────── */
+    .popup-content {
+      padding: 16px 20px;
+    }
+
+    /* ── Durum ──────────────────────────────────────── */
+    .status-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border-left: 3px solid var(--border);
+    }
+
+    .status-card.active {
+      border-left-color: var(--success);
+      background: var(--success-light);
+    }
+
+    .status-card.inactive {
+      border-left-color: var(--text-light);
+    }
+
+    .status-icon {
+      font-size: 20px;
+    }
+
+    .status-text {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .status-text strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .status-text span {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    /* ── Talimatlar ────────────────────────────────── */
+    .instructions {
+      margin-bottom: 14px;
+    }
+
+    .instructions h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .instructions ol {
+      padding-left: 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .instructions li {
+      margin-bottom: 4px;
+    }
+
+    /* ── Geçmiş ────────────────────────────────────── */
+    .history-section h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-count {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-light);
+      background: var(--bg-secondary);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .history-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      cursor: default;
+      transition: background 0.2s;
+    }
+
+    .history-item:hover {
+      background: var(--bg-secondary);
+    }
+
+    .history-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .history-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-detail {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-date {
+      font-size: 10px;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-light);
+      font-size: 13px;
+    }
+
+    .history-empty-icon {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* ── Alt Butonlar ──────────────────────────────── */
+    .popup-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .footer-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .footer-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .footer-btn.danger:hover {
+      border-color: #cc1016;
+      color: #cc1016;
+      background: #fde8e8;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="popup-header">
+    <span class="popup-header-icon">🎓</span>
+    <div>
+      <h1>Mezun Veri Aktarıcı</h1>
+      <p>LinkedIn profillerinden veri çekin</p>
+    </div>
+  </div>
+
+  <div class="popup-content">
+    <!-- Durum Kartı -->
+    <div class="status-card" id="status-card">
+      <span class="status-icon" id="status-icon">⏳</span>
+      <div class="status-text">
+        <strong id="status-title">Kontrol ediliyor...</strong>
+        <span id="status-detail">Sayfa durumu kontrol ediliyor</span>
+      </div>
+    </div>
+
+    <!-- Talimatlar -->
+    <div class="instructions">
+      <h3>📖 Kullanım</h3>
+      <ol>
+        <li>LinkedIn'de bir profil sayfasına gidin</li>
+        <li>Sayfada beliren <strong>"🎓 Mezun Sistemine Aktar"</strong> butonuna tıklayın</li>
+        <li>Çıkan verilerı JSON olarak indirin veya kopyalayın</li>
+      </ol>
+    </div>
+
+    <!-- Geçmiş -->
+    <div class="history-section">
+      <h3>
+        📊 Son Çıkarılan Veriler
+        <span class="history-count" id="history-count">0</span>
+      </h3>
+      <div class="history-list" id="history-list">
+        <div class="history-empty" id="history-empty">
+          <span class="history-empty-icon">📭</span>
+          Henüz veri çıkarılmadı
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup-footer">
+    <button class="footer-btn" id="export-all-btn">
+      ⬇️ Tümünü İndir
+    </button>
+    <button class="footer-btn danger" id="clear-btn">
+      🗑️ Geçmişi Temizle
+    </button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
